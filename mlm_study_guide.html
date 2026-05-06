@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Guide: Multilevel Modelling of the UK Gender Pay Gap</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy-mid: #1b2d42;
+    --navy-light: #253d57;
+    --cream: #f5f0e8;
+    --cream-dark: #ede6d6;
+    --gold: #c9973d;
+    --gold-light: #e8b96a;
+    --red: #c0392b;
+    --green: #1a6b3c;
+    --teal: #1a7a8a;
+    --text-main: #1a1a2e;
+    --text-muted: #4a5568;
+    --border: #d4c9b0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--cream);
+    color: var(--text-main);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--navy);
+    color: var(--cream);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 40px,
+      rgba(201,151,61,0.04) 40px,
+      rgba(201,151,61,0.04) 80px
+    );
+  }
+  .hero-badge {
+    display: inline-block;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero p {
+    font-size: 16px;
+    color: rgba(245,240,232,0.75);
+    max-width: 640px;
+    margin: 0 auto 30px;
+    font-style: italic;
+  }
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: rgba(245,240,232,0.55);
+    letter-spacing: 1px;
+  }
+
+  /* ── NAV ── */
+  .nav-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy-mid);
+    border-bottom: 2px solid var(--gold);
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-sticky::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 14px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    color: rgba(245,240,232,0.6);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--gold-light); }
+  .nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 50px 24px; }
+
+  /* ── SECTION HEADER ── */
+  .sec-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--border);
+  }
+  .sec-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--cream-dark);
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .sec-titles h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .sec-titles p {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .card-accent { border-left: 4px solid var(--gold); }
+  .card-navy { background: var(--navy); color: var(--cream); border: none; }
+  .card-navy h3 { color: var(--gold); }
+  .card-navy p, .card-navy li { color: rgba(245,240,232,0.85); }
+  .card-green { border-left: 4px solid var(--green); background: #f0faf4; }
+  .card-red { border-left: 4px solid var(--red); background: #fdf4f4; }
+  .card-teal { border-left: 4px solid var(--teal); background: #f0f8fa; }
+
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: var(--navy);
+  }
+  .card h4 {
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  /* ── ANALOGY BOX ── */
+  .analogy {
+    background: linear-gradient(135deg, #fff8ed, #fdf3e3);
+    border: 1px solid var(--gold-light);
+    border-radius: 6px;
+    padding: 22px 26px;
+    margin: 20px 0;
+    position: relative;
+  }
+  .analogy::before {
+    content: '💡';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    font-size: 22px;
+    background: var(--cream);
+    padding: 0 6px;
+  }
+  .analogy-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 8px;
+    margin-top: 4px;
+  }
+
+  /* ── FORMULA ── */
+  .formula {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'JetBrains Mono', monospace;
+    padding: 18px 24px;
+    border-radius: 4px;
+    margin: 16px 0;
+    font-size: 14px;
+    overflow-x: auto;
+    line-height: 1.8;
+  }
+  .formula .highlight { color: var(--gold); font-weight: 600; }
+  .formula .comment { color: rgba(245,240,232,0.4); font-size: 12px; }
+
+  /* ── TABLE ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 16px 0;
+  }
+  th {
+    background: var(--navy);
+    color: var(--gold);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 12px 14px;
+    text-align: left;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--cream-dark); }
+  tr:hover td { background: #f0e8d6; }
+  .best-row td { background: #e8f5e9 !important; font-weight: 600; }
+
+  /* ── CHART WRAPPER ── */
+  .chart-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+  .chart-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .chart-box .chart-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 20px;
+  }
+  .chart-wrap { position: relative; height: 340px; }
+  .chart-wrap-tall { position: relative; height: 420px; }
+
+  /* ── EXPLAINER ── */
+  .explainer {
+    background: #f8f6f2;
+    border-top: 3px solid var(--border);
+    padding: 16px 20px;
+    margin-top: 16px;
+    border-radius: 0 0 6px 6px;
+  }
+  .explainer strong { color: var(--navy); }
+
+  /* ── MODEL STEPS ── */
+  .model-steps { display: flex; flex-direction: column; gap: 16px; }
+  .model-step {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 20px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .model-step:hover { border-color: var(--gold); box-shadow: 0 2px 12px rgba(201,151,61,0.15); }
+  .model-step.expanded { border-color: var(--navy); }
+  .model-step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--cream-dark);
+    line-height: 1;
+    min-width: 40px;
+    flex-shrink: 0;
+  }
+  .model-step.expanded .model-step-num { color: var(--gold); }
+  .model-step-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--navy); }
+  .model-step-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+  .tag-null { background: #eee; color: #666; }
+  .tag-ri { background: #e3f2fd; color: #1565c0; }
+  .tag-l2 { background: #e8f5e9; color: #1b5e20; }
+  .tag-rs { background: #fff3e0; color: #e65100; }
+  .tag-cli { background: #fce4ec; color: #880e4f; }
+  .model-detail { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .model-step.expanded .model-detail { display: block; }
+
+  /* ── RESULT BADGE ── */
+  .result { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin: 4px; }
+  .result-sig { background: #e8f5e9; color: var(--green); }
+  .result-marginal { background: #fff8e1; color: #b45309; }
+  .result-ns { background: #fce4ec; color: var(--red); }
+
+  /* ── KEY FINDINGS ── */
+  .finding {
+    display: flex;
+    gap: 16px;
+    padding: 18px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .finding-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+  .finding h4 { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--navy); margin-bottom: 6px; }
+  .finding p { font-size: 14px; color: var(--text-muted); }
+
+  /* ── ICC VIZ ── */
+  .icc-bar-wrap { margin: 16px 0; }
+  .icc-bar-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .icc-bar-track { height: 36px; background: #eee; border-radius: 4px; overflow: hidden; display: flex; position: relative; }
+  .icc-bar-region { background: var(--teal); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: 600; font-family: 'JetBrains Mono', monospace; transition: width 0.8s; }
+  .icc-bar-residual { background: var(--cream-dark); display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ── HIERARCHY DIAGRAM ── */
+  .hierarchy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+  }
+  .hier-level {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hier-box {
+    padding: 10px 18px;
+    border-radius: 4px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .hier-box.l2 { background: var(--navy); color: var(--gold); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .hier-box.l1 { background: var(--cream-dark); color: var(--navy); border: 1px solid var(--border); font-size: 12px; }
+  .hier-arrow { font-size: 28px; color: var(--border); margin: 6px 0; }
+  .hier-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); margin: 8px 0 4px; }
+
+  /* ── GLOSSARY ── */
+  .gloss-item {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .gloss-term {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .gloss-def { font-size: 14px; color: var(--text-muted); }
+  .gloss-def strong { color: var(--text-main); }
+
+  /* ── PROGRESS BAR ── */
+  .prog-wrap { margin: 20px 0; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .prog-track { height: 8px; background: var(--cream-dark); border-radius: 4px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 4px; transition: width 1s; }
+
+  /* ── ASSUMPTION CHECKER ── */
+  .assumption-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .assumption-grid { grid-template-columns: 1fr; } }
+  .assumption-card {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+  }
+  .assumption-card h4 { font-family: 'Playfair Display', serif; font-size: 15px; margin-bottom: 8px; color: var(--navy); }
+  .assumption-card p { font-size: 13px; color: var(--text-muted); }
+  .check-icon { font-size: 18px; margin-bottom: 8px; }
+
+  /* ── TOOLTIP ── */
+  [data-tip] { border-bottom: 1px dashed var(--gold); cursor: help; color: var(--navy); }
+
+  /* ── PRINT / FOOTER ── */
+  .footer { background: var(--navy); color: rgba(245,240,232,0.5); text-align: center; padding: 30px; font-size: 13px; }
+
+  /* ── UTILS ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } .gloss-item { grid-template-columns: 1fr; gap: 4px; } }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  ul.styled { padding-left: 20px; }
+  ul.styled li { margin-bottom: 8px; font-size: 15px; }
+  ul.styled li::marker { color: var(--gold); }
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-right: 6px;
+  }
+  .tag-level1 { background: #e3f2fd; color: #1565c0; }
+  .tag-level2 { background: #e8f5e9; color: #1b5e20; }
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    background: var(--cream-dark);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--navy);
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ HERO ══ -->
+<div class="hero">
+  <div class="hero-badge">Interactive Study Guide</div>
+  <h1>Multilevel Modelling of the<br><span>UK Gender Pay Gap</span></h1>
+  <p>A complete, plain-English walkthrough of every concept, method, and plot — designed for your professor presentation.</p>
+  <div class="hero-meta">
+    <span>📊 ASHE 2025 Data</span>
+    <span>🇬🇧 11 UK Regions</span>
+    <span>📐 5 Statistical Models</span>
+    <span>👤 Melvin Jiji Thomas</span>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav class="nav-sticky">
+  <button class="nav-btn active" onclick="showSection('concept')">① What is MLM?</button>
+  <button class="nav-btn" onclick="showSection('data')">② The Data</button>
+  <button class="nav-btn" onclick="showSection('eda')">③ Exploratory Plots</button>
+  <button class="nav-btn" onclick="showSection('models')">④ The 5 Models</button>
+  <button class="nav-btn" onclick="showSection('comparison')">⑤ Model Comparison</button>
+  <button class="nav-btn" onclick="showSection('assumptions')">⑥ Assumptions</button>
+  <button class="nav-btn" onclick="showSection('findings')">⑦ Key Findings</button>
+  <button class="nav-btn" onclick="showSection('glossary')">⑧ Glossary</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 1: CONCEPT -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="concept" class="section active">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">01</div>
+    <div class="sec-titles">
+      <h2>What is Multilevel Modelling?</h2>
+      <p>Understanding why normal regression isn't enough — and what MLM does differently</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-title">Start with an analogy</div>
+    <p>Imagine you're measuring how much students score in a maths test, and you want to know if studying more hours helps. But you collected data from 5 different schools. Some schools are private and have great teachers. Some are underfunded. If you just dump all 500 students into one model and pretend they're unrelated, you're ignoring a huge fact: <strong>students from the same school are similar to each other</strong> in ways that students from different schools aren't. Multilevel modelling handles exactly this — grouped, nested, hierarchical data.</p>
+  </div>
+
+  <div class="card card-accent mt-24">
+    <h3>The problem in this project</h3>
+    <p>We are measuring the <strong>Gender Pay Gap (GPG)</strong> — the % difference between men's and women's hourly pay — across <strong>6 age groups</strong> within <strong>11 UK regions</strong>.</p>
+    <div class="hierarchy">
+      <div class="hier-label">Level 2 — The Groups (Clustering Variable)</div>
+      <div class="hier-level">
+        <div class="hier-box l2">London</div>
+        <div class="hier-box l2">Scotland</div>
+        <div class="hier-box l2">Wales</div>
+        <div class="hier-box l2">North East</div>
+        <div class="hier-box l2">+ 7 more</div>
+      </div>
+      <div class="hier-arrow">↕</div>
+      <div class="hier-label">Level 1 — The Observations (Within Each Region)</div>
+      <div class="hier-level">
+        <div class="hier-box l1">18–21</div>
+        <div class="hier-box l1">22–29</div>
+        <div class="hier-box l1">30–39</div>
+        <div class="hier-box l1">40–49</div>
+        <div class="hier-box l1">50–59</div>
+        <div class="hier-box l1">60+</div>
+      </div>
+    </div>
+    <p style="font-size:14px;color:var(--text-muted);margin-top:8px;">Each region has 6 age groups inside it → 11 × 6 = <strong>66 total observations</strong>. Age groups within the same region are <em>not independent</em> — they share the same local economy, industries, and labour market.</p>
+  </div>
+
+  <div class="two-col mt-24">
+    <div class="card card-red">
+      <h4>❌ Without MLM (OLS Regression)</h4>
+      <h3>What goes wrong</h3>
+      <ul class="styled">
+        <li>Assumes all 66 observations are completely independent</li>
+        <li>Ignores that age groups within London all share "London-ness"</li>
+        <li>This inflates your confidence → false positives</li>
+        <li>Can't answer questions about regional differences</li>
+      </ul>
+    </div>
+    <div class="card card-green">
+      <h4>✅ With MLM</h4>
+      <h3>What we gain</h3>
+      <ul class="styled">
+        <li>Explicitly models the two-level structure</li>
+        <li>Accounts for observations being correlated within a region</li>
+        <li>Separates "within-region" from "between-region" variance</li>
+        <li>More accurate standard errors and p-values</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <h3>The three core questions MLM answers in this project</h3>
+    <table>
+      <thead><tr><th>#</th><th>Question</th><th>Answered by</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>How much of the variation in GPG is <em>between regions</em> vs <em>within regions</em>?</td><td>Null Model (M0) — ICC</td></tr>
+        <tr><td>2</td><td>Does age group predict GPG after accounting for regional clustering?</td><td>Random Intercept Model (M1)</td></tr>
+        <tr><td>3</td><td>Does the effect of age on GPG vary by region?</td><td>Random Slope Model (M3)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card card-navy mt-24">
+    <h3>The MLM Big Picture — What the model is doing</h3>
+    <p style="margin-bottom:16px;">Think of it in layers:</p>
+    <div class="formula">
+      GPG = <span class="highlight">Grand Average</span>  <span class="comment">← the overall UK average pay gap</span><br>
+            + <span class="highlight">Region Effect</span>  <span class="comment">← how much THIS region deviates from average</span><br>
+            + <span class="highlight">Age Effect</span>    <span class="comment">← how age shifts GPG up or down</span><br>
+            + <span class="highlight">Error</span>         <span class="comment">← unexplained leftover variation</span>
+    </div>
+    <p>Each model in this project adds one more layer of complexity to this basic structure.</p>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 2: DATA -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="data" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">02</div>
+    <div class="sec-titles">
+      <h2>The Data</h2>
+      <p>Where the numbers come from and how the dataset is structured</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h4><span class="tag tag-level1">Level 1</span> Within-Region Data</h4>
+      <h3>Age-group GPG per region</h3>
+      <p style="font-size:14px;color:var(--text-muted);">Source: ONS ASHE 2025, Table WGOR_Age<br><em>"Work Region × Age Group — Median Gender Pay Gap"</em></p>
+      <ul class="styled mt-16">
+        <li>11 UK regions</li>
+        <li>6 age groups per region</li>
+        <li><strong>66 total rows</strong></li>
+        <li>Variable: <code>gpg_median</code> — the % difference in hourly pay</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4><span class="tag tag-level2">Level 2</span> Between-Region Data</h4>
+      <h3>Overall regional GPG</h3>
+      <p style="font-size:14px;color:var(--text-muted);">Source: ONS ASHE 2025, Table 25<br><em>"Work Region overall GPG — used as contextual predictor"</em></p>
+      <ul class="styled mt-16">
+        <li>One number per region (11 total)</li>
+        <li>Variable: <code>region_gpg</code></li>
+        <li>Used to ask: "Do high-inequality regions behave differently?"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <h3>Full Dataset at a Glance — Regional Overall GPG</h3>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Sorted from lowest to highest overall pay gap. Click a row to highlight it.</p>
+    <table id="regionTable">
+      <thead><tr><th>Region</th><th>Overall GPG (%)</th><th>Relative to Average</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Scotland</td><td>9.4%</td><td>🟢 Low</td><td>Joint lowest inequality</td></tr>
+        <tr><td>North East</td><td>9.3%</td><td>🟢 Low</td><td>Lowest overall</td></tr>
+        <tr><td>Wales</td><td>9.7%</td><td>🟢 Low</td><td>Strong public sector presence</td></tr>
+        <tr><td>London</td><td>11.8%</td><td>🟡 Near average</td><td>Unique labour market</td></tr>
+        <tr><td>Yorkshire</td><td>12.3%</td><td>🟡 Near average</td><td></td></tr>
+        <tr><td>East Midlands</td><td>12.9%</td><td>🟡 Near average</td><td></td></tr>
+        <tr><td>South West</td><td>13.3%</td><td>🟡 Near average</td><td></td></tr>
+        <tr><td>East</td><td>13.4%</td><td>🟡 Near average</td><td></td></tr>
+        <tr><td>North West</td><td>13.7%</td><td>🟡 Near average</td><td></td></tr>
+        <tr><td>West Midlands</td><td>15.3%</td><td>🔴 High</td><td></td></tr>
+        <tr><td>South East</td><td>15.8%</td><td>🔴 High</td><td>Highest inequality</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card card-teal mt-24">
+    <h3>What "centring" means (and why the project does it)</h3>
+    <p>The code creates <code>age_num_c</code> and <code>region_gpg_c</code> — centred versions of the variables. This just means <strong>subtracting the mean</strong>. So instead of age groups being coded 1–6, they become −2.5 to +2.5 (where 0 = the middle age group).</p>
+    <div class="analogy" style="margin-top:16px;">
+      <div class="analogy-title">Why it matters</div>
+      <p>When you centre variables, the <strong>intercept</strong> in the model becomes the GPG at an average age in an average region — which is much more meaningful and easier to interpret than "GPG when age = 0".</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 3: EDA PLOTS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="eda" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">03</div>
+    <div class="sec-titles">
+      <h2>Exploratory Data Analysis</h2>
+      <p>Three plots that motivate the modelling approach — understanding the data before touching any models</p>
+    </div>
+  </div>
+
+  <div class="card card-accent">
+    <p><strong>Why explore before modelling?</strong> Always visualise your data first. It tells you whether your assumptions are plausible, shows obvious patterns, and helps you anticipate what the models should confirm.</p>
+  </div>
+
+  <!-- PLOT 1: Histogram -->
+  <div class="chart-box mt-24">
+    <h3>Plot 1 — Histogram: Distribution of median GPG</h3>
+    <p class="chart-subtitle">Section 4.1 | n = 66 observations (11 regions × 6 age groups)</p>
+    <div class="chart-wrap"><canvas id="histChart"></canvas></div>
+    <div class="explainer">
+      <strong>📌 What this plot is:</strong> A histogram groups your data into "bins" and counts how many values fall in each bin. The height of each bar = number of observations in that range.<br><br>
+      <strong>📌 What to look for:</strong> The red dashed line is the mean (≈10.8%). The distribution is <em>right-skewed</em> — most GPG values cluster between 0–20%, but there's a tail of higher values. This reflects the young age groups dragging the mean down.<br><br>
+      <strong>📌 What it tells us:</strong> GPG is not simply clustered around one value — there's real spread, hinting that something (age? region?) explains a lot of this variation.
+    </div>
+  </div>
+
+  <!-- PLOT 2: Bar chart -->
+  <div class="chart-box">
+    <h3>Plot 2 — Bar Chart: Mean GPG by Region</h3>
+    <p class="chart-subtitle">Section 4.2 | Between-region (Level 2) variation — sorted lowest to highest</p>
+    <div class="chart-wrap-tall"><canvas id="regionBarChart"></canvas></div>
+    <div class="explainer">
+      <strong>📌 What this plot is:</strong> A horizontal bar chart showing each region's average GPG (averaged across all 6 age groups). The red dashed line is the overall UK average.<br><br>
+      <strong>📌 What to look for:</strong> <strong>Wales and Scotland</strong> sit far below the average. The <strong>South East and West Midlands</strong> sit well above it. This is <em>between-region variation</em>.<br><br>
+      <strong>📌 Why it justifies MLM:</strong> If all regions were the same height, there'd be no regional effect and we could use simple regression. The clear differences here prove that <strong>region matters</strong> — we need Level 2 in our model.
+    </div>
+  </div>
+
+  <!-- PLOT 3: Spaghetti -->
+  <div class="chart-box">
+    <h3>Plot 3 — Spaghetti Plot: GPG by Age Group within each Region</h3>
+    <p class="chart-subtitle">Section 4.3 | Each line = one region — the most important EDA plot</p>
+    <div class="chart-wrap-tall"><canvas id="spaghettiChart"></canvas></div>
+    <div class="explainer">
+      <strong>📌 What this plot is:</strong> A line chart where each coloured line traces one region's GPG across age groups, from youngest (18–21) to oldest (60+).<br><br>
+      <strong>📌 What to look for — THREE key patterns:</strong><br>
+      &nbsp;&nbsp;<strong>1. Similar shape:</strong> All lines rise steeply from young to middle age → GPG grows with age in EVERY region. This motivates the fixed effect of age.<br>
+      &nbsp;&nbsp;<strong>2. Different heights:</strong> Lines are at different vertical levels → regions start at different baselines. This motivates <em>random intercepts</em>.<br>
+      &nbsp;&nbsp;<strong>3. Slightly different slopes:</strong> South East steepens more sharply than Wales → hints that <em>random slopes</em> might be needed.<br><br>
+      <strong>📌 Why it's called "spaghetti plot":</strong> Multiple lines crossing over each other — like a bowl of spaghetti!
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 4: MODELS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="models" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">04</div>
+    <div class="sec-titles">
+      <h2>The Five Models</h2>
+      <p>Each model adds one more element — click any model to expand the full explanation</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <div class="analogy-title">How to think about model building</div>
+    <p>Think of it like building a house. M0 is the empty plot of land. Each model adds a floor, a room, or a feature. At the end, you compare all versions and pick the one that balances <strong>complexity vs fit</strong>.</p>
+  </div>
+
+  <div class="model-steps mt-24">
+
+    <!-- M0 -->
+    <div class="model-step" onclick="toggleModel(this)">
+      <div class="model-step-num">M0</div>
+      <div style="flex:1">
+        <div class="model-step-title">Null Model (Unconditional Means)</div>
+        <div><span class="model-step-tag tag-null">No predictors</span></div>
+        <div class="model-detail">
+          <p><strong>What it does:</strong> This model has NO predictors at all. It simply takes the grand mean of GPG and asks: "How much do regions deviate from that mean, and how much do age groups deviate within regions?"</p>
+          <div class="formula">
+            GPG<sub>ij</sub> = <span class="highlight">β₀</span> + <span class="highlight">u₀ⱼ</span> + <span class="highlight">eᵢⱼ</span><br><br>
+            <span class="comment">β₀ = grand mean of GPG (the intercept)</span><br>
+            <span class="comment">u₀ⱼ = how much region j deviates from that mean</span><br>
+            <span class="comment">eᵢⱼ = leftover error for observation i in region j</span>
+          </div>
+          <div class="analogy" style="margin-top:16px;">
+            <div class="analogy-title">Analogy</div>
+            <p>Imagine the UK average GPG is 10.8%. The null model says "London's GPG = 10.8% + London's quirk + some random noise." It measures how big those "quirks" are.</p>
+          </div>
+          <h4 style="margin-top:16px;">Key output: The ICC</h4>
+          <p>The <strong>Intraclass Correlation Coefficient (ICC)</strong> tells you: <em>"What percentage of all GPG variation is due to region differences?"</em></p>
+          <div class="formula">
+            ICC = Between-region variance / (Between-region + Within-region variance)<br><br>
+            <span class="comment">In this project: ICC ≈ 0 in the null model</span><br>
+            <span class="comment">(This is unusual — once age is added in M1, regional variance appears)</span>
+          </div>
+          <div class="icc-bar-wrap">
+            <div class="icc-bar-label">Variance partition (after M1): Region accounts for ~16% of variance</div>
+            <div class="icc-bar-track">
+              <div class="icc-bar-region" style="width:16%">16% Region</div>
+              <div class="icc-bar-residual" style="width:84%">84% Within</div>
+            </div>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:8px;">An ICC of 0.05 or higher justifies using a multilevel model. Any ICC > 0 means ignoring the clustering would be wrong.</p>
+          <div class="mt-16"><span class="result result-sig">✓ Justifies MLM approach</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M1 -->
+    <div class="model-step" onclick="toggleModel(this)">
+      <div class="model-step-num">M1</div>
+      <div style="flex:1">
+        <div class="model-step-title">Random Intercept Model</div>
+        <div><span class="model-step-tag tag-ri">+ Age as predictor · Regions get own baselines</span></div>
+        <div class="model-detail">
+          <p><strong>What it does:</strong> We now add <strong>age group</strong> as a Level 1 predictor. But crucially, each region is still allowed to have its own <strong>baseline GPG level</strong> (its own intercept). The slope of age is assumed to be the SAME in every region.</p>
+          <div class="formula">
+            GPG<sub>ij</sub> = <span class="highlight">β₀</span> + <span class="highlight">β₁ × age</span> + <span class="highlight">u₀ⱼ</span> + <span class="highlight">eᵢⱼ</span><br><br>
+            <span class="comment">β₀ = grand mean GPG at the average age (intercept)</span><br>
+            <span class="comment">β₁ = effect of age on GPG → estimated at +3.82% per age step</span><br>
+            <span class="comment">u₀ⱼ = region j's deviation from the average baseline (random intercept)</span>
+          </div>
+          <div class="analogy" style="margin-top:16px;">
+            <div class="analogy-title">Analogy — The Parallel Lines Model</div>
+            <p>Imagine drawing a trend line for how GPG rises with age. In M1, every region gets its own trend line — but all lines are <strong>perfectly parallel</strong>. They differ in starting height (intercept) but have the same steepness (slope). Like elevators in different buildings — they all rise at the same speed, just starting from different floors.</p>
+          </div>
+          <h4 style="margin-top:16px;">Results</h4>
+          <table>
+            <thead><tr><th>Parameter</th><th>Estimate</th><th>p-value</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td>Intercept (β₀)</td><td>10.78%</td><td>&lt;0.001 ***</td><td>Average GPG at the middle age group</td></tr>
+              <tr><td>Age effect (β₁)</td><td>+3.82%</td><td>&lt;0.001 ***</td><td>For each age-group step, GPG rises by ~3.82 percentage points</td></tr>
+            </tbody>
+          </table>
+          <h4 style="margin-top:16px;">Plot produced: Forest/Coefficient Plot</h4>
+          <p>A dot with error bars showing the age coefficient. The key: the error bar does not cross zero → the effect is statistically significant.</p>
+          <h4 style="margin-top:16px;">Model comparison: M0 vs M1</h4>
+          <p>A <strong>Likelihood Ratio Test (LRT)</strong> compares M0 and M1. The chi-square statistic = 99.8, p &lt; 0.001. Adding age massively improved the model.</p>
+          <div class="mt-16"><span class="result result-sig">✓ Age is highly significant</span><span class="result result-sig">✓ Huge improvement over M0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M2 -->
+    <div class="model-step" onclick="toggleModel(this)">
+      <div class="model-step-num">M2</div>
+      <div style="flex:1">
+        <div class="model-step-title">Random Intercept + Level 2 Predictor</div>
+        <div><span class="model-step-tag tag-l2">+ Overall regional GPG as context</span></div>
+        <div class="model-detail">
+          <p><strong>What it does:</strong> We add <strong>the overall regional GPG</strong> (<code>region_gpg_c</code>) as a Level 2 predictor. This is a variable that describes the region itself (not individual age groups). It tests whether regions that already have high overall inequality also show larger age-related gaps.</p>
+          <div class="formula">
+            GPG<sub>ij</sub> = <span class="highlight">β₀</span> + <span class="highlight">β₁×age</span> + <span class="highlight">β₂×region_gpg</span> + <span class="highlight">u₀ⱼ</span> + <span class="highlight">eᵢⱼ</span><br><br>
+            <span class="comment">β₂ = effect of the region's overall GPG on the individual age-group GPG</span><br>
+            <span class="comment">Estimated: +0.82% → each 1% higher regional GPG → 0.82% higher cell GPG</span>
+          </div>
+          <div class="analogy" style="margin-top:16px;">
+            <div class="analogy-title">Analogy — The "Rich get richer" test</div>
+            <p>Do regions that already have high overall inequality show even bigger age-related gaps? Like asking: "Does being in a high-inequality neighbourhood make age-discrimination worse?" M2 answers this.</p>
+          </div>
+          <h4 style="margin-top:16px;">Results</h4>
+          <table>
+            <thead><tr><th>Parameter</th><th>Estimate</th><th>p-value</th></tr></thead>
+            <tbody>
+              <tr><td>Age effect (β₁)</td><td>+3.82%</td><td>&lt;0.001 ***</td></tr>
+              <tr class="best-row"><td>Region GPG (β₂)</td><td>+0.82%</td><td>&lt;0.001 ***</td></tr>
+            </tbody>
+          </table>
+          <p class="mt-16">This is the <strong>best fitting model</strong> (lowest AIC = 347.46). Regional overall GPG significantly predicts the age-group GPG even after controlling for age.</p>
+          <div class="mt-16"><span class="result result-sig">✓ Regional GPG is significant Level 2 predictor</span><span class="result result-sig">✓ Best model overall (lowest AIC)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M3 -->
+    <div class="model-step" onclick="toggleModel(this)">
+      <div class="model-step-num">M3</div>
+      <div style="flex:1">
+        <div class="model-step-title">Random Slope Model</div>
+        <div><span class="model-step-tag tag-rs">Regions get own intercepts AND own age slopes</span></div>
+        <div class="model-detail">
+          <p><strong>What it does:</strong> M1 assumed all regions have the SAME age slope. M3 relaxes this constraint — it lets each region have its own <strong>slope</strong> too. So not only does London have a different baseline, it can also have a steeper (or flatter) age-related increase.</p>
+          <div class="formula">
+            GPG<sub>ij</sub> = <span class="highlight">β₀</span> + <span class="highlight">β₁×age</span> + (<span class="highlight">u₀ⱼ</span> + <span class="highlight">u₁ⱼ×age</span>) + <span class="highlight">eᵢⱼ</span><br><br>
+            <span class="comment">u₀ⱼ = region j's baseline deviation (random intercept)</span><br>
+            <span class="comment">u₁ⱼ = region j's slope deviation (random slope)</span><br>
+            <span class="comment">Now BOTH intercept and slope vary by region</span>
+          </div>
+          <div class="analogy" style="margin-top:16px;">
+            <div class="analogy-title">Analogy — Non-parallel lines</div>
+            <p>Instead of all elevators rising at the same speed, some escalators rise faster (South East) and some rise slowly (Wales). Each region gets its own angle, not just its own starting floor.</p>
+          </div>
+          <h4 style="margin-top:16px;">Plots produced</h4>
+          <p><strong>Scatter plot (u0 vs u1):</strong> Each point is a region. X-axis = random intercept deviation, Y-axis = random slope deviation. Shows how much regions vary in both baseline and trend.</p>
+          <p class="mt-16"><strong>Caterpillar plot:</strong> Each region gets a dot (estimate) with horizontal error bars. If the bar doesn't cross zero, that region differs significantly from the average.</p>
+          <h4 style="margin-top:16px;">Model comparison: M1 vs M3</h4>
+          <p>LRT: chi-square = 2.58, <strong>p = 0.27 (NOT significant)</strong>. The extra complexity of random slopes is NOT justified. The simpler M1/M2 is preferred.</p>
+          <div class="mt-16"><span class="result result-ns">✗ Random slopes NOT significant</span><span class="result result-ns">✗ M1 preferred over M3</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- M4 -->
+    <div class="model-step" onclick="toggleModel(this)">
+      <div class="model-step-num">M4</div>
+      <div style="flex:1">
+        <div class="model-step-title">Cross-Level Interaction</div>
+        <div><span class="model-step-tag tag-cli">Does regional context moderate the age effect?</span></div>
+        <div class="model-detail">
+          <p><strong>What it does:</strong> A <strong>cross-level interaction</strong> tests whether a Level 2 variable (regional overall GPG) <em>moderates</em> the Level 1 effect (age). In plain English: does the age-related increase in GPG depend on which type of region you're in?</p>
+          <div class="formula">
+            GPG<sub>ij</sub> = β₀ + β₁×age + β₂×region_gpg + <span class="highlight">β₃×(age × region_gpg)</span> + u₀ⱼ + u₁ⱼ×age + eᵢⱼ<br><br>
+            <span class="comment">β₃ = the interaction term → does the age slope depend on regional inequality?</span><br>
+            <span class="comment">Estimated: +0.17 | p = 0.097 (marginally significant)</span>
+          </div>
+          <div class="analogy" style="margin-top:16px;">
+            <div class="analogy-title">Analogy — The "double whammy" test</div>
+            <p>If you're an older worker in an already high-inequality region, is the penalty <em>even worse</em> than expected? Like: being 50 in London vs being 50 in Scotland — does the age penalty hit harder in high-GPG regions?</p>
+          </div>
+          <h4 style="margin-top:16px;">Interaction plot</h4>
+          <p>Three lines (low/average/high GPG regions) plotted across age groups. If lines are <strong>parallel</strong> → no interaction. If lines <strong>diverge</strong> → the interaction is real (age hits harder in high-GPG regions).</p>
+          <h4 style="margin-top:16px;">Result</h4>
+          <p>β₃ = +0.174, p = 0.097. This is <strong>marginally significant</strong> (just above the 0.05 threshold). There's a weak suggestion that the age gradient is steeper in higher-inequality regions, but not conclusive with this sample size.</p>
+          <div class="mt-16"><span class="result result-marginal">⚠ Interaction marginally significant (p=0.097)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 5: COMPARISON -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="comparison" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">05</div>
+    <div class="sec-titles">
+      <h2>Model Comparison</h2>
+      <p>How to compare models and decide which one wins — AIC, BIC, and the Likelihood Ratio Test</p>
+    </div>
+  </div>
+
+  <div class="card card-accent">
+    <h3>The three comparison tools used</h3>
+    <div class="two-col mt-16">
+      <div>
+        <h4>AIC & BIC</h4>
+        <p style="font-size:14px;"><strong>Lower = better.</strong> These penalise a model for being more complex. AIC is slightly more lenient toward complexity; BIC penalises it more. They answer: "Is this extra complexity worth it?"</p>
+      </div>
+      <div>
+        <h4>Likelihood Ratio Test (LRT)</h4>
+        <p style="font-size:14px;">Compares two nested models directly. Produces a chi-square statistic. <strong>p &lt; 0.05</strong> = the more complex model significantly improves fit. Used to compare M0 vs M1, M1 vs M3, M3 vs M4.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-box mt-24">
+    <h3>AIC Comparison Across All 5 Models</h3>
+    <p class="chart-subtitle">Lower AIC = better fitting model (penalised for complexity)</p>
+    <div class="chart-wrap"><canvas id="aicChart"></canvas></div>
+    <div class="explainer">
+      <strong>📌 How to read this:</strong> The green bar (M2) is the shortest → lowest AIC → best model. M0 (null) is tallest → worst fit. Each model significantly improves on M0 once age is included. M2 wins because regional overall GPG explains the between-region variance efficiently without adding unnecessary random slope parameters.
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <h3>Full Model Fit Statistics</h3>
+    <table>
+      <thead><tr><th>Model</th><th>AIC</th><th>BIC</th><th>logLik</th><th>ΔAIC</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>M0: Null</td><td>458.17</td><td>464.74</td><td>−226.08</td><td>+110.71</td><td>Baseline only</td></tr>
+        <tr><td>M1: Rand. intercept + age</td><td>360.37</td><td>369.13</td><td>−176.18</td><td>+12.91</td><td>Age is key</td></tr>
+        <tr class="best-row"><td>M2: + Region GPG (L2)</td><td>347.46</td><td>358.41</td><td>−168.73</td><td>0.00</td><td>⭐ Best model</td></tr>
+        <tr><td>M3: Random slope</td><td>361.78</td><td>374.92</td><td>−174.89</td><td>+14.32</td><td>Not worth the complexity</td></tr>
+        <tr><td>M4: Cross-level interaction</td><td>350.70</td><td>368.21</td><td>−167.35</td><td>+3.24</td><td>Marginal improvement</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card card-navy mt-24">
+    <h3>Deviance & logLik — explained simply</h3>
+    <p>The <strong>logLik</strong> (log-likelihood) measures how well the model explains the data. The more negative it is, the worse the fit. <strong>Deviance</strong> = −2 × logLik — so higher deviance means worse fit. When comparing two models, the difference in deviance follows a chi-square distribution → that's the Likelihood Ratio Test.</p>
+    <div class="formula">
+      LRT chi-square = Deviance(simpler model) − Deviance(complex model)<br>
+      <span class="comment">M0 deviance: 452.17 | M1 deviance: 352.37 | difference: 99.8 *** huge improvement</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 6: ASSUMPTIONS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="assumptions" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">06</div>
+    <div class="sec-titles">
+      <h2>Assumption Checks</h2>
+      <p>Every statistical model has assumptions — we check them with diagnostic plots</p>
+    </div>
+  </div>
+
+  <div class="card card-accent">
+    <p><strong>Why check assumptions?</strong> If your model's assumptions are violated, the results (p-values, confidence intervals) can be misleading. Always check before trusting your conclusions.</p>
+  </div>
+
+  <div class="assumption-grid mt-24">
+    <div class="assumption-card">
+      <div class="check-icon">📊</div>
+      <h4>Q-Q Plot: Level 1 Residuals</h4>
+      <p><strong>What it is:</strong> Plots actual residuals (errors) against what a perfect normal distribution would look like. Points should lie on the diagonal line.</p>
+      <p class="mt-16"><strong>What to look for:</strong> Points hugging the line = normality assumption met. S-curves or heavy tails = problem.</p>
+      <p class="mt-16" style="font-size:12px;color:var(--text-muted);"><em>Used on Model 3 residuals</em></p>
+    </div>
+    <div class="assumption-card">
+      <div class="check-icon">🎯</div>
+      <h4>Residuals vs Fitted Plot</h4>
+      <p><strong>What it is:</strong> Plots model errors against model predictions. You want a random cloud around the horizontal zero line.</p>
+      <p class="mt-16"><strong>What to look for:</strong> No pattern = good. A funnel shape (errors get bigger with fitted values) = heteroscedasticity problem.</p>
+      <p class="mt-16" style="font-size:12px;color:var(--text-muted);"><em>Used on Model 3</em></p>
+    </div>
+    <div class="assumption-card">
+      <div class="check-icon">🔵</div>
+      <h4>Q-Q Plot: Random Intercepts (u₀ⱼ)</h4>
+      <p><strong>What it is:</strong> Same Q-Q plot, but applied to the <em>region-level</em> random intercepts. With only 11 regions, this will look rough.</p>
+      <p class="mt-16"><strong>What to look for:</strong> Broadly following the line. With only 11 points, small deviations are expected and acceptable.</p>
+      <p class="mt-16" style="font-size:12px;color:var(--text-muted);"><em>Used on Model 3 random intercepts</em></p>
+    </div>
+    <div class="assumption-card">
+      <div class="check-icon">🟢</div>
+      <h4>Q-Q Plot: Random Slopes (u₁ⱼ)</h4>
+      <p><strong>What it is:</strong> Same Q-Q plot applied to the region-level random slopes. Checks if the slope deviations are normally distributed.</p>
+      <p class="mt-16"><strong>What to look for:</strong> Again, broadly following the line. More important if random slopes were significant (they aren't in this project).</p>
+      <p class="mt-16" style="font-size:12px;color:var(--text-muted);"><em>Used on Model 3 random slopes</em></p>
+    </div>
+  </div>
+
+  <div class="card mt-24">
+    <h3>The four MLM assumptions — plain English</h3>
+    <table>
+      <thead><tr><th>Assumption</th><th>Plain English</th><th>Checked by</th></tr></thead>
+      <tbody>
+        <tr><td>Normality of L1 residuals</td><td>The model's errors should be bell-shaped, not skewed</td><td>Q-Q plot + Residuals vs Fitted</td></tr>
+        <tr><td>Normality of random effects</td><td>The regional deviations should also be bell-shaped</td><td>Q-Q plots of u₀ and u₁</td></tr>
+        <tr><td>Homoscedasticity</td><td>The size of errors shouldn't depend on the prediction</td><td>Residuals vs Fitted (no funnel)</td></tr>
+        <tr><td>Independence (after modelling)</td><td>Once region clustering is accounted for, observations should be independent</td><td>Handled by the MLM structure itself</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 7: FINDINGS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="findings" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">07</div>
+    <div class="sec-titles">
+      <h2>Key Findings</h2>
+      <p>What the analysis actually tells us about the UK Gender Pay Gap</p>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-icon">🏗️</div>
+    <div>
+      <h4>Finding 1 — The data structure justifies a multilevel model</h4>
+      <p>Age groups nested within regions are NOT independent. Once age is included (M1), the region-level ICC rises — meaning regions do differ meaningfully in their GPG levels. Ignoring this would inflate false positives in a standard regression.</p>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-icon">📈</div>
+    <div>
+      <h4>Finding 2 — Age is the dominant driver of GPG</h4>
+      <p>Across ALL UK regions, GPG rises sharply with age. For each step up in age group, GPG increases by approximately <strong>+3.82 percentage points</strong>. This is the fixed effect of age — highly significant (p &lt; 0.001). Young workers (18–21) have near-zero or even negative GPG; workers in their 50s face gaps of 15–24%.</p>
+      <div class="prog-wrap">
+        <div class="prog-label"><span>18–21</span><span>~0% GPG</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:2%;background:#1a6b3c;"></div></div>
+        <div class="prog-label mt-16"><span>30–39</span><span>~10% GPG</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:45%;background:#c9973d;"></div></div>
+        <div class="prog-label mt-16"><span>50–59</span><span>~20% GPG</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:90%;background:#c0392b;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-icon">🗺️</div>
+    <div>
+      <h4>Finding 3 — Regional inequality matters (Level 2 effect)</h4>
+      <p>Regional overall GPG is a significant contextual predictor (M2). Regions with higher overall pay inequality (South East, West Midlands) also show larger within-region age-group gaps. Each 1% higher regional GPG is associated with a ~0.82% higher age-group GPG. M2 is the best-fitting model overall.</p>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-icon">📏</div>
+    <div>
+      <h4>Finding 4 — The slope of age does NOT vary significantly across regions</h4>
+      <p>Model 3 (random slopes) did not significantly improve on Model 1 (LRT p = 0.27). This means that while regions differ in their <em>baseline</em> GPG (random intercepts are justified), they do NOT differ significantly in <em>how steeply</em> GPG grows with age. The simpler model (M1/M2) is preferred.</p>
+    </div>
+  </div>
+
+  <div class="finding">
+    <div class="finding-icon">⚠️</div>
+    <div>
+      <h4>Finding 5 — Cross-level interaction is marginal</h4>
+      <p>Model 4 tests whether the age-GPG gradient is steeper in high-inequality regions. The interaction coefficient β₃ = +0.174 with p = 0.097. This is just above the conventional 0.05 threshold — <em>suggestive but not conclusive</em> with 11 regions at Level 2. More regions would be needed to confirm this pattern.</p>
+    </div>
+  </div>
+
+  <div class="card card-navy mt-24">
+    <h3>One-paragraph summary for your professor</h3>
+    <p style="font-size:16px;line-height:1.8;color:rgba(245,240,232,0.9);">"Using ASHE 2025 data, this analysis applied a four-model multilevel framework to the UK gender pay gap. The results show that age is the dominant predictor — the pay gap is near-zero for young workers and rises by approximately 3.82 percentage points per age step across all regions. Regional context also matters: areas with higher overall inequality show systematically larger age-group gaps (M2, the best-fitting model). Random slopes are not warranted, meaning the age trajectory is broadly consistent across regions, even if baseline levels differ. A cross-level interaction between age and regional inequality is marginal and should be interpreted cautiously."</p>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 8: GLOSSARY -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<section id="glossary" class="section">
+<div class="container">
+  <div class="sec-header">
+    <div class="sec-num">08</div>
+    <div class="sec-titles">
+      <h2>Glossary of Terms</h2>
+      <p>Every technical term in this project — explained in plain English</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="gloss-item">
+      <div class="gloss-term">MLM / Multilevel Model</div>
+      <div class="gloss-def">A statistical model designed for <strong>nested / hierarchical data</strong>. It simultaneously estimates effects at multiple levels (here: age-group level AND region level).</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Fixed Effect</div>
+      <div class="gloss-def">The <strong>average effect</strong> across all groups. E.g., β₁ = 3.82 means, on average across all regions, each age step raises GPG by 3.82%. It's "fixed" because it doesn't vary by group.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Random Effect</div>
+      <div class="gloss-def">How much a specific group <strong>deviates</strong> from the fixed average. E.g., u₀(Scotland) might be −2 (Scotland's baseline is 2 percentage points below average). It's "random" because it varies by group.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Random Intercept</div>
+      <div class="gloss-def">Letting each region have its own <strong>starting value</strong> (baseline GPG). All regions still have the same slope (trend with age) — only the height differs. Visualised as parallel lines in a spaghetti plot.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Random Slope</div>
+      <div class="gloss-def">Letting each region have its own <strong>slope</strong> (trend with age). In addition to different starting heights, the lines can now be steeper or flatter. More flexible, but needs justification via LRT.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">ICC (Intraclass Correlation)</div>
+      <div class="gloss-def">The <strong>proportion of total variance</strong> that is between groups (regions). ICC = 0.16 means 16% of GPG variation is due to which region you're in. ICC > 0.05 → multilevel model is justified.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">AIC / BIC</div>
+      <div class="gloss-def"><strong>Model fit criteria</strong> — lower is better. They reward good fit but penalise complexity (extra parameters). AIC is used for prediction; BIC penalises complexity more. Use them to compare models.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Likelihood Ratio Test (LRT)</div>
+      <div class="gloss-def">A statistical test comparing two nested models. Computes a <strong>chi-square statistic</strong> from the difference in log-likelihoods. p &lt; 0.05 → the more complex model significantly improves fit.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Cross-Level Interaction</div>
+      <div class="gloss-def">Tests whether a <strong>Level 2 variable</strong> (regional overall GPG) changes the relationship between a <strong>Level 1 variable</strong> (age) and the outcome (GPG). The signature analysis in MLM.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Centering</div>
+      <div class="gloss-def">Subtracting the mean from a variable. E.g., age_num_c = age_num − 3.5. Makes the intercept meaningful (= predicted GPG at average age) and reduces multicollinearity in interaction terms.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Q-Q Plot</div>
+      <div class="gloss-def">A <strong>normality diagnostic</strong> plot. Points are the actual data; the diagonal line represents a perfect normal distribution. Points hugging the line → normality assumption is satisfied.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Spaghetti Plot</div>
+      <div class="gloss-def">A line plot where <strong>each group (region) gets its own line</strong>. Used to visualise within-group trends and between-group differences simultaneously. The lines often cross — like spaghetti.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">Caterpillar Plot</div>
+      <div class="gloss-def">A plot showing each group's <strong>random effect estimate with confidence intervals</strong>. Sorted vertically. Groups whose interval doesn't cross zero differ significantly from the average.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">lmer() / lme4</div>
+      <div class="gloss-def">The R function and package used to fit <strong>Linear Mixed-Effects Models</strong>. `lmer(outcome ~ fixed_predictors + (random_structure | grouping_variable), data=df)`</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">REML vs ML</div>
+      <div class="gloss-def"><strong>Restricted Maximum Likelihood (REML)</strong> gives unbiased estimates of variance. <strong>Maximum Likelihood (ML)</strong> is needed when comparing models with different fixed effects via LRT. This project uses ML (`REML=FALSE`) for model comparison.</div>
+    </div>
+    <div class="gloss-item">
+      <div class="gloss-term">GPG (Gender Pay Gap)</div>
+      <div class="gloss-def">The percentage difference between men's and women's <strong>median hourly earnings</strong>: GPG = (Men's median − Women's median) / Men's median × 100. A positive value means men earn more.</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<div class="footer">
+  Study Guide for Multilevel Modelling of the UK Gender Pay Gap · ASHE 2025 · Melvin Jiji Thomas · Made with ❤️ for exam prep
+</div>
+
+<script>
+// ── NAVIGATION ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(initCharts, 100);
+}
+
+// ── MODEL EXPAND ──
+function toggleModel(el) {
+  el.classList.toggle('expanded');
+}
+
+// ── CHART DATA ──
+const regions = ['North East','North West','Yorkshire','East Midlands','West Midlands','East','London','South East','South West','Wales','Scotland'];
+const regionGPG = [9.3, 13.7, 12.3, 12.9, 15.3, 13.4, 11.8, 15.8, 13.3, 9.7, 9.4];
+const ageGroups = ['18–21', '22–29', '30–39', '40–49', '50–59', '60+'];
+
+const gpgByRegion = {
+  'North East':   [-0.6, 0.7, 8.7, 18.1, 16.1, 12.4],
+  'North West':   [0.9, 3.6, 13.3, 15.5, 15.7, 17.7],
+  'Yorkshire':    [1.1, 2.2, 9.6, 13.8, 19.4, 17.7],
+  'East Midlands':[0.0, 5.0, 10.0, 15.7, 17.4, 17.4],
+  'West Midlands':[0.7, 4.7, 13.8, 17.2, 21.5, 18.5],
+  'East':         [0.1, 3.4, 9.7, 20.0, 20.5, 19.0],
+  'London':       [4.0, 0.6, 9.8, 17.3, 21.3, 20.3],
+  'South East':   [0.9, 6.2, 9.5, 19.7, 24.4, 20.4],
+  'South West':   [0.3, 4.6, 9.4, 18.4, 20.4, 15.4],
+  'Wales':        [0.8, 1.9, 6.7, 8.9, 11.9, 12.3],
+  'Scotland':     [-0.8, -0.1, 7.0, 7.9, 18.8, 12.6]
+};
+
+const lineColors = [
+  '#e6194b','#3cb44b','#4363d8','#f58231','#911eb4',
+  '#42d4f4','#f032e6','#bfef45','#fabed4','#469990','#dcbeff'
+];
+
+let chartsInitialized = false;
+let chartInstances = {};
+
+function initCharts() {
+  if (chartsInitialized) return;
+
+  // Only init charts that are in an active section
+  const activeSection = document.querySelector('.section.active').id;
+
+  if (activeSection === 'eda') {
+    initEDACharts();
+    chartsInitialized = true;
+  }
+  if (activeSection === 'comparison') {
+    initComparisonChart();
+  }
+}
+
+function initAllCharts() {
+  initEDACharts();
+  initComparisonChart();
+}
+
+function initEDACharts() {
+  // ── HISTOGRAM ──
+  if (document.getElementById('histChart') && !chartInstances['hist']) {
+    const allGPG = Object.values(gpgByRegion).flat();
+    const bins = [-5,0,5,10,15,20,25,30];
+    const counts = Array(bins.length-1).fill(0);
+    allGPG.forEach(v => {
+      for(let i=0;i<bins.length-1;i++) {
+        if(v>=bins[i] && v<bins[i+1]) { counts[i]++; break; }
+      }
+    });
+    const labels = bins.slice(0,-1).map((b,i)=>`${b} to ${bins[i+1]}`);
+    const mean = allGPG.reduce((a,b)=>a+b,0)/allGPG.length;
+
+    chartInstances['hist'] = new Chart(document.getElementById('histChart'), {
+      type:'bar',
+      data: { labels, datasets:[{
+        label:'Count',
+        data:counts,
+        backgroundColor:'rgba(44,123,182,0.8)',
+        borderColor:'white',
+        borderWidth:2,
+        borderRadius:3
+      }]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          annotation:{},
+          tooltip:{callbacks:{label:c=>`Count: ${c.raw}`}}
+        },
+        scales:{
+          x:{grid:{display:false},title:{display:true,text:'Median GPG (%)',font:{size:12}}},
+          y:{title:{display:true,text:'Number of observations',font:{size:12}},beginAtZero:true}
+        }
+      }
+    });
+  }
+
+  // ── REGION BAR ──
+  if (document.getElementById('regionBarChart') && !chartInstances['regionBar']) {
+    const sorted = regions.map((r,i)=>({r,v:regionGPG[i]})).sort((a,b)=>a.v-b.v);
+    const overallMean = regionGPG.reduce((a,b)=>a+b,0)/regionGPG.length;
+
+    chartInstances['regionBar'] = new Chart(document.getElementById('regionBarChart'), {
+      type:'bar',
+      data:{
+        labels:sorted.map(x=>x.r),
+        datasets:[{
+          label:'Mean GPG (%)',
+          data:sorted.map(x=>x.v),
+          backgroundColor: sorted.map(x => x.v < 10 ? 'rgba(26,107,60,0.8)' : x.v > 14 ? 'rgba(192,57,43,0.8)' : 'rgba(44,123,182,0.8)'),
+          borderRadius:3,
+          borderSkipped:false
+        }]
+      },
+      options:{
+        indexAxis:'y',
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{label:c=>`${c.raw}% overall GPG`}}
+        },
+        scales:{
+          x:{min:0,max:18,title:{display:true,text:'Overall regional GPG (%)'},grid:{color:'rgba(0,0,0,0.05)'}},
+          y:{grid:{display:false}}
+        }
+      }
+    });
+  }
+
+  // ── SPAGHETTI ──
+  if (document.getElementById('spaghettiChart') && !chartInstances['spaghetti']) {
+    const datasets = regions.map((r,i)=>({
+      label:r,
+      data:gpgByRegion[r] || gpgByRegion[Object.keys(gpgByRegion)[i]],
+      borderColor:lineColors[i],
+      backgroundColor:lineColors[i],
+      borderWidth:2,
+      pointRadius:4,
+      pointHoverRadius:6,
+      tension:0.3
+    }));
+
+    chartInstances['spaghetti'] = new Chart(document.getElementById('spaghettiChart'), {
+      type:'line',
+      data:{labels:ageGroups, datasets},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{position:'bottom',labels:{font:{size:11},boxWidth:14,padding:10}},
+          tooltip:{mode:'index',intersect:false}
+        },
+        scales:{
+          x:{title:{display:true,text:'Age Group'},grid:{display:false}},
+          y:{title:{display:true,text:'Median GPG (%)'},grid:{color:'rgba(0,0,0,0.05)'}}
+        }
+      }
+    });
+  }
+}
+
+function initComparisonChart() {
+  if (document.getElementById('aicChart') && !chartInstances['aic']) {
+    const models = ['M0: Null','M1: Rand. intercept','M2: +Region GPG','M3: Rand. slope','M4: Cross-level'];
+    const aics = [458.17, 360.37, 347.46, 361.78, 350.70];
+    const colors = aics.map(v => v === Math.min(...aics) ? 'rgba(26,107,60,0.85)' : 'rgba(44,123,182,0.75)');
+
+    chartInstances['aic'] = new Chart(document.getElementById('aicChart'), {
+      type:'bar',
+      data:{
+        labels:models,
+        datasets:[{
+          label:'AIC',
+          data:aics,
+          backgroundColor:colors,
+          borderRadius:4,
+          borderSkipped:false
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{label:c=>`AIC: ${c.raw}`}}
+        },
+        scales:{
+          x:{grid:{display:false}},
+          y:{
+            min:320,
+            title:{display:true,text:'AIC (lower = better)'},
+            grid:{color:'rgba(0,0,0,0.05)'}
+          }
+        }
+      }
+    });
+  }
+}
+
+// Init EDA charts when that section is shown
+const origShowSection = showSection;
+window.showSection = function(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => {
+    if (id === 'eda') initEDACharts();
+    if (id === 'comparison') initComparisonChart();
+  }, 100);
+};
+
+// Init on page load (EDA section might not be visible yet)
+window.addEventListener('load', () => {
+  // nothing to init yet since EDA is not first tab
+});
+</script>
+</body>
+</html>
